@@ -1,18 +1,11 @@
 #!/usr/bin/env bash
-#MISE description="Run plugin tests - install and execute tool"
+#MISE description="Run unit tests and validate version discovery"
 set -euo pipefail
 
-mise plugin link --force <TOOL> .
+lua tests/test.lua
+
+mise plugin link --force rattle .
 mise cache clear
-mise install <TOOL>@1.0.0
-
-# Capture and display the output while also verifying it
-output=$(mise exec "<TOOL>@1.0.0" -- "<TOOL>" --version)
-echo "<TOOL> output: $output"
-
-if echo "$output" | grep -q '<TOOL>@1.0.0'; then
-    echo "✓ Tests passed"
-else
-    echo "✗ Test failed: expected version <TOOL>@1.0.0"
-    exit 1
-fi
+versions=$(mise ls-remote rattle)
+test -n "$versions"
+printf 'Discovered rattle versions:\n%s\n' "$versions"
